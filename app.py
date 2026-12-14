@@ -482,7 +482,7 @@ st.divider()
 # ---------------------------------------------------------
 # 7. BUSINESS RECOMMENDATIONS
 # ---------------------------------------------------------
-st.header("6. Business Recommendations")
+st.header("7. Business Recommendations")
 
 recommendation_view = product_view.sort_values(
     "Total_Profit", ascending=False
