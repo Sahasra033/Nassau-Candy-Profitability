@@ -932,8 +932,6 @@ strategic_recommendations = pd.DataFrame({
 
 display(strategic_recommendations.to_string(index=False))
 
-!pip install streamlit plotly
-
 # Commented out IPython magic to ensure Python compatibility.
 # 
 # %%writefile app.py
