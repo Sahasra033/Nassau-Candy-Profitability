@@ -218,6 +218,88 @@ product_view = product[
     product["Gross Margin (%)"] >= margin_threshold
 ].copy()
 
+
+# ---------------------------------------------------------
+# EXECUTIVE SUMMARY
+# ---------------------------------------------------------
+
+st.header("Executive Summary")
+
+st.write(
+    "This dashboard analyzes product profitability, revenue "
+    "concentration, division performance, regional contribution "
+    "and cost efficiency for Nassau Candy Distributor."
+)
+
+# Main business KPIs
+total_revenue = filtered_df["Sales"].sum()
+total_profit = filtered_df["Gross Profit"].sum()
+total_cost = filtered_df["Cost"].sum()
+
+overall_margin = (
+    total_profit / total_revenue * 100
+    if total_revenue > 0 else 0
+)
+
+# Product-level summary
+summary_product = filtered_df.groupby("Product Name").agg(
+    Revenue=("Sales", "sum"),
+    Profit=("Gross Profit", "sum")
+).reset_index()
+
+top_product = (
+    summary_product.loc[summary_product["Profit"].idxmax()]
+    if not summary_product.empty else None
+)
+
+# Division-level summary
+summary_division = filtered_df.groupby("Division").agg(
+    Revenue=("Sales", "sum"),
+    Profit=("Gross Profit", "sum")
+).reset_index()
+
+top_division = (
+    summary_division.loc[summary_division["Profit"].idxmax()]
+    if not summary_division.empty else None
+)
+
+col1, col2, col3 = st.columns(3)
+
+col1.metric("Total Revenue", f"${total_revenue:,.2f}")
+col2.metric("Gross Profit", f"${total_profit:,.2f}")
+col3.metric("Overall Gross Margin", f"{overall_margin:.2f}%")
+
+st.subheader("Key Business Findings")
+
+if top_product is not None:
+    st.markdown(
+        f"- **Top Profit-Generating Product:** "
+        f"{top_product['Product Name']} "
+        f"(Gross Profit: ${top_product['Profit']:,.2f})"
+    )
+
+if top_division is not None:
+    st.markdown(
+        f"- **Most Profitable Division:** "
+        f"{top_division['Division']} "
+        f"(Gross Profit: ${top_division['Profit']:,.2f})"
+    )
+
+st.markdown(
+    f"- **Total Cost:** ${total_cost:,.2f}"
+)
+
+st.markdown(
+    f"- **Products Analyzed:** {len(summary_product)}"
+)
+
+st.caption(
+    "All figures update dynamically based on the selected dashboard filters."
+)
+
+st.divider()
+
+
 # ---------------------------------------------------------
 # 1. PRODUCT PROFITABILITY
 # ---------------------------------------------------------
