@@ -388,10 +388,10 @@ st.divider()
 
 
 # ---------------------------------------------------------
-# REVENUE PARETO ANALYSIS
+# 5. REVENUE PARETO ANALYSIS
 # ---------------------------------------------------------
 
-st.subheader("Revenue Concentration Analysis")
+st.subheader("5. Revenue Concentration Analysis")
 
 revenue_pareto = product.sort_values(
     "Total_Sales", ascending=False
@@ -463,9 +463,9 @@ else:
 
 
 # ---------------------------------------------------------
-# 5. REGIONAL PERFORMANCE
+# 6. REGIONAL PERFORMANCE
 # ---------------------------------------------------------
-st.header("5. Regional Performance")
+st.header("6. Regional Performance")
 
 region = filtered_df.groupby("Region").agg(
     Revenue=("Sales", "sum"),
@@ -494,10 +494,10 @@ st.divider()
 
 
 # ---------------------------------------------------------
-# 6. STATE-WISE PERFORMANCE
+# 7. STATE-WISE PERFORMANCE
 # ---------------------------------------------------------
 
-st.header("6. State-wise Performance")
+st.header("7. State-wise Performance")
 
 state = filtered_df.groupby("State/Province").agg(
     Revenue=("Sales", "sum"),
@@ -556,9 +556,9 @@ st.divider()
 
 
 # ---------------------------------------------------------
-# 7. BUSINESS RECOMMENDATIONS
+# 8. BUSINESS RECOMMENDATIONS
 # ---------------------------------------------------------
-st.header("7. Business Recommendations")
+st.header("8. Business Recommendations")
 
 recommendation_view = product_view.sort_values(
     "Total_Profit", ascending=False
@@ -577,11 +577,121 @@ else:
         hide_index=True
     )
 
+
 # ---------------------------------------------------------
-# 8. DATA QUALITY NOTES
+# 9. MONTHLY MARGIN STABILITY ANALYSIS
+# ---------------------------------------------------------
+
+st.divider()
+st.header("9. Monthly Margin Stability Analysis")
+
+st.caption(
+    "Measures how much each product's gross margin changes "
+    "from month to month. Lower standard deviation indicates "
+    "more consistent margins."
+)
+
+# Create monthly product-level sales and profit
+monthly_product = filtered_df.copy()
+
+monthly_product["Month"] = (
+    monthly_product["Order Date"]
+    .dt.to_period("M")
+    .dt.to_timestamp()
+)
+
+monthly_summary = monthly_product.groupby(
+    ["Product Name", "Month"]
+).agg(
+    Monthly_Revenue=("Sales", "sum"),
+    Monthly_Profit=("Gross Profit", "sum")
+).reset_index()
+
+# Calculate monthly gross margin
+monthly_summary["Monthly Gross Margin (%)"] = np.where(
+    monthly_summary["Monthly_Revenue"] > 0,
+    monthly_summary["Monthly_Profit"]
+    / monthly_summary["Monthly_Revenue"] * 100,
+    np.nan
+)
+
+# Calculate margin volatility for each product
+margin_stability = monthly_summary.groupby(
+    "Product Name"
+).agg(
+    Average_Monthly_Margin=("Monthly Gross Margin (%)", "mean"),
+    Margin_Std_Dev=("Monthly Gross Margin (%)", "std"),
+    Months_Observed=("Month", "nunique")
+).reset_index()
+
+# Use zero volatility for products observed in only one month
+margin_stability["Margin_Std_Dev"] = (
+    margin_stability["Margin_Std_Dev"].fillna(0)
+)
+
+margin_stability = margin_stability.sort_values(
+    "Margin_Std_Dev", ascending=True
+)
+
+# KPI
+average_volatility = margin_stability[
+    "Margin_Std_Dev"
+].mean()
+
+k1, k2 = st.columns(2)
+
+k1.metric(
+    "Average Margin Volatility",
+    f"{average_volatility:.4f} percentage points"
+)
+
+k2.metric(
+    "Products Analyzed",
+    margin_stability["Product Name"].nunique()
+)
+
+# Monthly margin trend
+st.subheader("Monthly Gross Margin Trend")
+
+fig_stability = px.line(
+    monthly_summary,
+    x="Month",
+    y="Monthly Gross Margin (%)",
+    color="Product Name",
+    markers=True,
+    title="Monthly Gross Margin by Product"
+)
+
+st.plotly_chart(
+    fig_stability,
+    use_container_width=True
+)
+
+# Stability table
+st.subheader("Product-wise Margin Stability")
+
+st.dataframe(
+    margin_stability.rename(columns={
+        "Average_Monthly_Margin": "Average Monthly Margin (%)",
+        "Margin_Std_Dev": "Margin Standard Deviation (pp)",
+        "Months_Observed": "Months Observed"
+    }).round(3),
+    use_container_width=True,
+    hide_index=True
+)
+
+st.caption(
+    "A lower standard deviation indicates more stable monthly "
+    "gross margins. This is a historical measure, not a guarantee "
+    "of future margin stability."
+)
+
+
+# ---------------------------------------------------------
+# 10. DATA QUALITY NOTES
 # ---------------------------------------------------------
 st.divider()
-st.subheader("Data Quality Notes")
+st.subheader("10. Data Quality Notes")
 
 shipping_days = (df["Ship Date"] - df["Order Date"]).dt.days
 valid_shipping_days = shipping_days.dropna()
