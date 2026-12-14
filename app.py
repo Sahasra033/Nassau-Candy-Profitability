@@ -416,8 +416,71 @@ st.dataframe(region.round(2), use_container_width=True, hide_index=True)
 
 st.divider()
 
+
 # ---------------------------------------------------------
-# 6. BUSINESS RECOMMENDATIONS
+# 6. STATE-WISE PERFORMANCE
+# ---------------------------------------------------------
+
+st.header("6. State-wise Performance")
+
+state = filtered_df.groupby("State/Province").agg(
+    Revenue=("Sales", "sum"),
+    Gross_Profit=("Gross Profit", "sum"),
+    Cost=("Cost", "sum"),
+    Units=("Units", "sum")
+).reset_index()
+
+state["Gross Margin (%)"] = np.where(
+    state["Revenue"] != 0,
+    state["Gross_Profit"] / state["Revenue"] * 100,
+    0
+)
+
+state["Revenue Contribution (%)"] = (
+    state["Revenue"] / state["Revenue"].sum() * 100
+)
+
+col1, col2 = st.columns(2)
+
+with col1:
+    st.subheader("Top 5 States by Revenue")
+    top_states = state.nlargest(5, "Revenue")
+
+    fig_top = px.bar(
+        top_states.sort_values("Revenue"),
+        x="Revenue",
+        y="State/Province",
+        orientation="h",
+        title="Top 5 States by Revenue"
+    )
+    st.plotly_chart(fig_top, use_container_width=True)
+
+with col2:
+    st.subheader("Bottom 5 States by Revenue")
+    bottom_states = state.nsmallest(5, "Revenue")
+
+    fig_bottom = px.bar(
+        bottom_states.sort_values("Revenue"),
+        x="Revenue",
+        y="State/Province",
+        orientation="h",
+        title="Bottom 5 States by Revenue"
+    )
+    st.plotly_chart(fig_bottom, use_container_width=True)
+
+st.subheader("Complete State-wise Performance")
+
+st.dataframe(
+    state.sort_values("Revenue", ascending=False).round(2),
+    use_container_width=True,
+    hide_index=True
+)
+
+st.divider()
+
+
+# ---------------------------------------------------------
+# 7. BUSINESS RECOMMENDATIONS
 # ---------------------------------------------------------
 st.header("6. Business Recommendations")
 
