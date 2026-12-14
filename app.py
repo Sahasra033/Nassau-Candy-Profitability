@@ -7,10 +7,6 @@ Original file is located at
     https://colab.research.google.com/drive/1wM10Pl_bYxSDwGLYE96E56tntLb8aDeC
 """
 
-from google.colab import files
-
-uploaded = files.upload()
-
 import pandas as pd
 import numpy as np
 
