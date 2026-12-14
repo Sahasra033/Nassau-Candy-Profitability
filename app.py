@@ -502,7 +502,7 @@ else:
     )
 
 # ---------------------------------------------------------
-# DATA QUALITY NOTES
+# 8. DATA QUALITY NOTES
 # ---------------------------------------------------------
 st.divider()
 st.subheader("Data Quality Notes")
