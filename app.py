@@ -386,6 +386,82 @@ else:
 
 st.divider()
 
+
+# ---------------------------------------------------------
+# REVENUE PARETO ANALYSIS
+# ---------------------------------------------------------
+
+st.subheader("Revenue Concentration Analysis")
+
+revenue_pareto = product.sort_values(
+    "Total_Sales", ascending=False
+).copy()
+
+if not revenue_pareto.empty and revenue_pareto["Total_Sales"].sum() > 0:
+
+    revenue_pareto["Cumulative Revenue (%)"] = (
+        revenue_pareto["Total_Sales"].cumsum()
+        / revenue_pareto["Total_Sales"].sum()
+        * 100
+    )
+
+    fig_revenue_pareto = px.bar(
+        revenue_pareto,
+        x="Product Name",
+        y="Total_Sales",
+        title="Revenue Contribution by Product"
+    )
+
+    fig_revenue_pareto.add_scatter(
+        x=revenue_pareto["Product Name"],
+        y=revenue_pareto["Cumulative Revenue (%)"],
+        mode="lines+markers",
+        name="Cumulative Revenue (%)",
+        yaxis="y2"
+    )
+
+    fig_revenue_pareto.update_layout(
+        yaxis=dict(title="Revenue ($)"),
+        yaxis2=dict(
+            title="Cumulative Revenue (%)",
+            overlaying="y",
+            side="right",
+            range=[0, 110]
+        )
+    )
+
+    st.plotly_chart(
+        fig_revenue_pareto,
+        use_container_width=True
+    )
+
+    products_to_80_revenue = int(
+        (revenue_pareto["Cumulative Revenue (%)"] < 80).sum() + 1
+    )
+
+    st.metric(
+        "Products needed to reach at least 80% of revenue",
+        products_to_80_revenue
+    )
+
+    st.dataframe(
+        revenue_pareto[
+            [
+                "Product Name",
+                "Total_Sales",
+                "Revenue Contribution (%)",
+                "Cumulative Revenue (%)"
+            ]
+        ].round(2),
+        use_container_width=True,
+        hide_index=True
+    )
+
+else:
+    st.info("No positive revenue available for Pareto analysis.")
+
+
+
 # ---------------------------------------------------------
 # 5. REGIONAL PERFORMANCE
 # ---------------------------------------------------------
